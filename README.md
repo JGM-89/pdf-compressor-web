@@ -12,7 +12,8 @@ A free, private PDF toolkit that runs entirely in your browser. Compress, merge,
 | **Merge** | [/merge/](https://pdf-compressor.org/merge/) | Combine multiple PDFs into one, with drag-to-reorder |
 | **Split** | [/split/](https://pdf-compressor.org/split/) | Extract pages by range, split every N pages, or pick individual pages |
 | **Pages** | [/pages/](https://pdf-compressor.org/pages/) | Rotate, reorder, and remove pages with a visual thumbnail grid |
-| **Protect** | [/protect/](https://pdf-compressor.org/protect/) | Add or remove password protection |
+| **Protect** | [/protect/](https://pdf-compressor.org/protect/) | Add or remove password protection (AES-256) |
+| **OCR** | [/ocr/](https://pdf-compressor.org/ocr/) | Make scanned PDFs searchable with a selectable text layer |
 
 ## Compression Modes
 
