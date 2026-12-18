@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PDF Compressor Web - Free, Private, Browser-Based</title>
-  <meta name="description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking. Choose from lossless cleanup, image compression, or flatten-to-images mode.">
+  <title>Compress PDF Free - Reduce PDF Size Without Uploading | PDF Compressor</title>
+  <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See real output sizes before you save, and hit a target size for email or forms.">
   <meta name="keywords" content="PDF compressor, compress PDF, reduce PDF size, PDF optimizer, browser-based, client-side, free, private, no upload">
   <meta name="author" content="J.G.Moore">
   <link rel="canonical" href="https://pdf-compressor.org/">
@@ -12,14 +12,22 @@
 
   <!-- Open Graph (social sharing) -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PDF Compressor Web - Free, Private, Browser-Based">
-  <meta property="og:description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking. 3 compression modes with calibrated size estimates.">
+  <meta property="og:title" content="Compress PDF Free - Reduce PDF Size Without Uploading">
+  <meta property="og:description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking. Four compression modes with real size estimates before you save.">
   <meta property="og:url" content="https://pdf-compressor.org/">
+  <meta property="og:site_name" content="PDF Compressor">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://pdf-compressor.org/icons/og/compress.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Compress PDF: reduce PDF file size without uploading">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="PDF Compressor Web - Free, Private, Browser-Based">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compress PDF Free - Reduce PDF Size Without Uploading">
   <meta name="twitter:description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking.">
+  <meta name="twitter:image" content="https://pdf-compressor.org/icons/og/compress.png">
+  <meta name="twitter:image:alt" content="Compress PDF: reduce PDF file size without uploading">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -53,7 +61,9 @@
   <meta name="theme-color" content="#0b1929">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -62,7 +72,7 @@
     <div class="header-accent"></div>
     <div class="header-content">
       <div class="header-left">
-        <h1 class="header-title" id="home-link">PDF Compressor <span class="header-version">Web</span></h1>
+        <a href="./" class="header-title" id="home-link">PDF Compressor <span class="header-version">Web</span></a>
       </div>
       <div class="header-right">
         <a href="https://github.com/JGM-89/pdf-compressor-web" class="header-github" target="_blank" rel="noopener" title="View on GitHub">
@@ -86,7 +96,7 @@
 
     <!-- Screen 1: Drop Zone -->
     <div id="screen-drop" class="screen active">
-      <h2 class="screen-title">Select a PDF to compress</h2>
+      <h1 class="screen-title">Compress PDF files for free</h1>
       <p class="screen-subtitle">The tool analyses your PDF and shows real output sizes before you save anything.</p>
 
       <div id="drop-zone" class="drop-zone" tabindex="0">
@@ -464,6 +474,32 @@
       </div>
     </section>
 
+    <section class="marketing-section">
+      <h2 class="marketing-heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Are my files uploaded to a server?</summary>
+          <p>No. Everything runs in your browser using JavaScript and WebAssembly, so your files never leave your device. There is no account, no tracking and no server that could see your documents.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why didn't my PDF get smaller?</summary>
+          <p>PDFs that are mostly text, or whose images are already well compressed, have little left to remove. Some image types (JPEG2000, CMYK, palette and transparent images) can't be safely recompressed; for those, "Flatten to images" usually shrinks the file a lot, but the text stops being selectable.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which compression option should I choose?</summary>
+          <p>"Lossless cleanup" removes hidden metadata with no quality change. "Compress images" re-encodes photos and keeps text, links and fonts as they are. "Flatten to images" turns each page into an image for the smallest file. "Structural cleanup" repacks the PDF's internal structure. The report shows the estimated size of each before you save.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I get a PDF under a size limit, for example for email?</summary>
+          <p>Load your PDF, then enter the limit in the "Target size" box. The tool shows which options can reach it and how much quality each one needs, before anything is saved.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does it work offline?</summary>
+          <p>Yes. After your first visit the site is cached by your browser, and you can install it as an app. Compression keeps working without an internet connection.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="marketing-section marketing-section-support">
       <p class="support-text">
         Find this tool useful?
@@ -475,6 +511,14 @@
 
   <!-- Footer -->
   <footer class="footer">
+    <nav class="footer-tools" aria-label="PDF tools">
+      <a href="./">Compress</a>
+      <a href="merge/">Merge</a>
+      <a href="split/">Split</a>
+      <a href="pages/">Rotate &amp; delete pages</a>
+      <a href="protect/">Password protect</a>
+      <a href="ocr/">OCR</a>
+    </nav>
     <p class="footer-disclaimer">
       This tool is provided as-is with no warranty. Compressed output may differ from the original,
       so always keep a backup of your files. No data is collected, stored, or transmitted; all processing

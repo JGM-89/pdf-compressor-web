@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rotate, Reorder &amp; Remove PDF Pages Free | PDF Compressor Web</title>
+  <title>Rotate, Reorder &amp; Delete PDF Pages Free | PDF Compressor</title>
   <meta name="description" content="Rotate, reorder, and remove pages from a PDF for free, entirely in your browser. Visual drag-and-drop page management with thumbnail previews.">
   <meta name="keywords" content="rotate PDF pages, reorder PDF, remove PDF pages, rearrange PDF, PDF page manager, browser-based, free, private">
   <meta name="author" content="J.G.Moore">
@@ -12,23 +12,31 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Rotate, Reorder &amp; Remove PDF Pages Free">
+  <meta property="og:title" content="Rotate, Reorder &amp; Delete PDF Pages Free">
   <meta property="og:description" content="Rotate, reorder, and remove pages from a PDF for free, entirely in your browser.">
   <meta property="og:url" content="https://pdf-compressor.org/pages/">
+  <meta property="og:site_name" content="PDF Compressor">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://pdf-compressor.org/icons/og/pages.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rotate, reorder and delete PDF pages without uploading">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Rotate, Reorder &amp; Remove PDF Pages Free">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rotate, Reorder &amp; Delete PDF Pages Free">
   <meta name="twitter:description" content="Rotate, reorder, and remove pages from a PDF for free, entirely in your browser.">
+  <meta name="twitter:image" content="https://pdf-compressor.org/icons/og/pages.png">
+  <meta name="twitter:image:alt" content="Rotate, reorder and delete PDF pages without uploading">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "PDF Page Manager  - PDF Compressor Web",
+    "name": "PDF Page Manager - PDF Compressor Web",
     "url": "https://pdf-compressor.org/pages/",
-    "description": "Rotate, reorder, and remove pages from a PDF. All processing happens in your browser  - your files never leave your device.",
+    "description": "Rotate, reorder, and remove pages from a PDF. All processing happens in your browser - your files never leave your device.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any (browser-based)",
     "softwareVersion": "1.1.0",
@@ -43,7 +51,9 @@
   <!-- PWA -->
   <link rel="manifest" href="../manifest.json">
   <meta name="theme-color" content="#0b1929">
-  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -76,7 +86,7 @@
 
     <!-- Screen 1: Drop Zone -->
     <div id="screen-drop" class="screen active">
-      <h2 class="screen-title">Manage PDF pages</h2>
+      <h1 class="screen-title">Rotate, reorder and delete PDF pages</h1>
       <p class="screen-subtitle">Rotate, reorder, and remove pages from a PDF with visual drag-and-drop.</p>
 
       <div id="drop-zone" class="drop-zone" role="button" aria-label="Select a PDF file to edit pages" tabindex="0">
@@ -250,6 +260,24 @@
       </div>
     </section>
 
+    <section class="marketing-section">
+      <h2 class="marketing-heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Are my files uploaded to a server?</summary>
+          <p>No. Everything runs in your browser using JavaScript and WebAssembly, so your files never leave your device. There is no account, no tracking and no server that could see your documents.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I delete or rotate pages?</summary>
+          <p>Click a page to select it (Shift-click for a range, Ctrl-click to pick several), then use Remove or Rotate. Drag pages to reorder them, then save.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Will my PDF lose quality?</summary>
+          <p>No. Pages are rearranged, not re-rendered, so text, images and links stay exactly as they were.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="marketing-section marketing-section-support">
       <p class="support-text">
         Find this tool useful?
@@ -261,6 +289,14 @@
 
   <!-- Footer -->
   <footer class="footer">
+    <nav class="footer-tools" aria-label="PDF tools">
+      <a href="../">Compress</a>
+      <a href="../merge/">Merge</a>
+      <a href="../split/">Split</a>
+      <a href="../pages/">Rotate &amp; delete pages</a>
+      <a href="../protect/">Password protect</a>
+      <a href="../ocr/">OCR</a>
+    </nav>
     <p class="footer-disclaimer">
       This tool is provided as-is with no warranty. Always keep a backup of your files.
       No data is collected, stored, or transmitted; all processing happens entirely in your browser.

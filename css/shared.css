@@ -630,3 +630,59 @@ body {
     margin: 0;
   }
 }
+
+/* ── FAQ ─────────────────────────────────────────────────────────────── */
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0 18px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 14px 0;
+  list-style-position: outside;
+}
+
+.faq-item[open] summary {
+  padding-bottom: 6px;
+}
+
+.faq-item p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary, #94a3b8);
+  margin: 0 0 14px;
+}
+
+/* ── Footer tool links ───────────────────────────────────────────────── */
+
+.footer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.footer-tools a {
+  color: var(--text-secondary, #94a3b8);
+  text-decoration: none;
+}
+
+.footer-tools a:hover {
+  color: var(--accent-blue);
+  text-decoration: underline;
+}

@@ -8,7 +8,7 @@ A free, private PDF toolkit that runs entirely in your browser. Compress, merge,
 
 | Tool | URL | What it does |
 |------|-----|-------------|
-| **Compress** | [/](https://pdf-compressor.org/) | Reduce PDF file size with three compression modes |
+| **Compress** | [/](https://pdf-compressor.org/) | Reduce PDF file size with four compression modes |
 | **Merge** | [/merge/](https://pdf-compressor.org/merge/) | Combine multiple PDFs into one, with drag-to-reorder |
 | **Split** | [/split/](https://pdf-compressor.org/split/) | Extract pages by range, split every N pages, or pick individual pages |
 | **Pages** | [/pages/](https://pdf-compressor.org/pages/) | Rotate, reorder, and remove pages with a visual thumbnail grid |
