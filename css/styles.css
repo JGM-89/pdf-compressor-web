@@ -1329,3 +1329,16 @@ body {
   color: var(--accent-blue);
   text-decoration: underline;
 }
+
+/* ── Privacy link in the banner ─────────────────────────────────────── */
+
+.privacy-link {
+  color: var(--text-secondary, #94a3b8);
+  text-decoration: underline;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.privacy-link:hover {
+  color: var(--accent-blue);
+}

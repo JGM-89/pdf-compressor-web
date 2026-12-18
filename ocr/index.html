@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>OCR PDF Free - Make Scanned PDFs Searchable | PDF Compressor</title>
   <meta name="description" content="Make scanned PDFs searchable for free, entirely in your browser. Adds a selectable, searchable text layer with OCR. No uploads, no servers, no tracking.">
   <meta name="keywords" content="OCR PDF, searchable PDF, scanned PDF to text, make PDF searchable, recognise text PDF, browser-based, free, private, no upload">
@@ -78,7 +79,7 @@
   <!-- Privacy banner -->
   <div class="privacy-banner">
     <span class="privacy-icon">&#128274;</span>
-    <span>Your files never leave your device. OCR runs entirely in your browser.</span>
+    <span>Your files never leave your device. OCR runs entirely in your browser. <a href="/privacy/" class="privacy-link">How to check</a></span>
   </div>
 
   <main class="content">
@@ -153,8 +154,9 @@
       </div>
 
       <p class="ocr-engine-note">
-        &#9432; The OCR engine (~a few MB) is downloaded from a CDN the first time you
-        run it. Your document still never leaves your browser.
+        &#9432; The first time you run OCR, the engine and the language data (about
+        4-11 MB in total) are downloaded from this site and kept for next time. Your
+        document never leaves your browser.
       </p>
 
       <div class="action-row">
@@ -290,7 +292,7 @@
       <div class="faq-list">
         <details class="faq-item">
           <summary>Are my files uploaded to a server?</summary>
-          <p>No. Text recognition runs in your browser. The OCR engine and language data are downloaded the first time you use the tool, but your PDF never leaves your device.</p>
+          <p>No. Text recognition runs in your browser. The OCR engine and language data are downloaded from this site the first time you use the tool, and your PDF never leaves your device.</p>
         </details>
         <details class="faq-item">
           <summary>Which languages are supported?</summary>
@@ -327,6 +329,8 @@
       No data is collected, stored, or transmitted; all processing happens entirely in your browser.
     </p>
     <p class="footer-links">
+      <a href="/privacy/">How to check your privacy</a>
+      <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web" target="_blank" rel="noopener">GitHub</a>
       <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web/issues" target="_blank" rel="noopener">Report a bug</a>
@@ -346,10 +350,6 @@
   <script src="../js/pdf-open.js"></script>
   <script src="../js/ocr/app.js"></script>
 
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function() {});
-  }
-  </script>
+  <script src="/js/sw-register.js"></script>
 </body>
 </html>

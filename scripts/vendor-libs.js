@@ -70,5 +70,42 @@ for (const dir of pdfjsDirs) {
   console.log(`${path.relative(root, from)}/ -> ${path.relative(root, to)}/`);
 }
 
+// Tesseract.js OCR engine, served from this site rather than a CDN so the
+// OCR tool makes no third-party requests. Only the LSTM cores are needed
+// (the OCR tool always uses OEM 1); the worker picks the SIMD build when the
+// browser supports it. Language data is the 4.0.0_best_int set, the same one
+// tesseract.js downloads by default; each file is fetched only when that
+// language is used.
+const tesseract = path.join(root, 'node_modules', 'tesseract.js', 'dist');
+const tesseractCore = path.join(root, 'node_modules', 'tesseract.js-core');
+const tesseractDir = path.join(vendorDir, 'tesseract');
+fs.rmSync(tesseractDir, { recursive: true, force: true });
+const tesseractFiles = [
+  [path.join(tesseract, 'tesseract.min.js'), 'tesseract.min.js'],
+  [path.join(tesseract, 'tesseract.min.js.LICENSE.txt'), 'tesseract.min.js.LICENSE.txt'],
+  [path.join(tesseract, 'worker.min.js'), 'worker.min.js'],
+  [path.join(tesseract, 'worker.min.js.LICENSE.txt'), 'worker.min.js.LICENSE.txt'],
+  [path.join(root, 'node_modules', 'tesseract.js', 'LICENSE.md'), 'LICENSE.md'],
+  [path.join(tesseractCore, 'tesseract-core-lstm.wasm.js'), 'core/tesseract-core-lstm.wasm.js'],
+  [path.join(tesseractCore, 'tesseract-core-simd-lstm.wasm.js'), 'core/tesseract-core-simd-lstm.wasm.js'],
+  [path.join(tesseractCore, 'LICENSE'), 'core/LICENSE']
+];
+for (const lang of ['eng', 'deu', 'fra', 'spa', 'ita', 'por', 'nld']) {
+  tesseractFiles.push([
+    path.join(root, 'node_modules', '@tesseract.js-data', lang, '4.0.0_best_int', lang + '.traineddata.gz'),
+    'lang/' + lang + '.traineddata.gz'
+  ]);
+}
+for (const [from, rel] of tesseractFiles) {
+  if (!fs.existsSync(from)) {
+    if (rel.endsWith('LICENSE.md')) continue; // optional
+    throw new Error('Missing ' + from);
+  }
+  const to = path.join(tesseractDir, rel);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+  console.log(`${path.relative(root, from)} -> ${path.relative(root, to)}`);
+}
+
 // The encryption fork of pdf-lib was replaced by qpdf (AES-256).
 fs.rmSync(path.join(vendorDir, 'pdf-lib-with-encrypt.min.js'), { force: true });

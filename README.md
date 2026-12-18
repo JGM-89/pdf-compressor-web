@@ -28,7 +28,7 @@ A free, private PDF toolkit that runs entirely in your browser. Compress, merge,
 
 Everything runs 100% client-side using JavaScript. No server, no uploads, no tracking. Your PDFs are processed entirely in your browser's memory and never transmitted anywhere.
 
-Third-party PDF libraries are pinned through npm and vendored into the site, so the app does not need to execute PDF tooling code from external CDNs at runtime.
+Third-party libraries (including the OCR engine and its language data) are pinned through npm and vendored into the site, so it makes no requests to other domains at runtime. Every page sets a Content Security Policy with `connect-src 'self'`; see [/privacy/](https://pdf-compressor.org/privacy/) for how to verify this yourself.
 
 ## Tech
 
@@ -39,6 +39,7 @@ Plain HTML/CSS/JS with a small npm vendor step for pinned PDF libraries. Install
 | [pdf-lib](https://pdf-lib.js.org/) v1.17.1 | MIT | PDF parsing, manipulation, and saving |
 | [pdf.js](https://mozilla.github.io/pdf.js/) v5.7.284 | Apache 2.0 | Page rendering and thumbnail generation (with its OpenJPEG, JBIG2 and QCMS decoders, CMaps and standard fonts) |
 | [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) v0.3.0 (qpdf 12.2) | ISC / Apache 2.0 | Structural optimisation, AES-256 encryption and lossless decryption of protected PDFs |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) v5.1.1 | Apache 2.0 | OCR (with tesseract.js-core and the 4.0.0_best_int language data) |
 
 ## Changelog
 

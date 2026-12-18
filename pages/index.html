@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Rotate, Reorder &amp; Delete PDF Pages Free | PDF Compressor</title>
   <meta name="description" content="Rotate, reorder, and remove pages from a PDF for free, entirely in your browser. Visual drag-and-drop page management with thumbnail previews.">
   <meta name="keywords" content="rotate PDF pages, reorder PDF, remove PDF pages, rearrange PDF, PDF page manager, browser-based, free, private">
@@ -79,7 +80,7 @@
   <!-- Privacy banner -->
   <div class="privacy-banner">
     <span class="privacy-icon">&#128274;</span>
-    <span>Your files never leave your device. All processing happens in the browser.</span>
+    <span>Your files never leave your device. All processing happens in the browser. <a href="/privacy/" class="privacy-link">How to check</a></span>
   </div>
 
   <main class="content">
@@ -302,6 +303,8 @@
       No data is collected, stored, or transmitted; all processing happens entirely in your browser.
     </p>
     <p class="footer-links">
+      <a href="/privacy/">How to check your privacy</a>
+      <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web" target="_blank" rel="noopener">GitHub</a>
       <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web/issues" target="_blank" rel="noopener">Report a bug</a>
@@ -322,10 +325,6 @@
   <script src="../js/pdf-open.js"></script>
   <script src="../js/pages/app.js"></script>
 
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function() {});
-  }
-  </script>
+  <script src="/js/sw-register.js"></script>
 </body>
 </html>
