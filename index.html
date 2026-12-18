@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compress PDF Free - Reduce PDF Size Without Uploading | PDF Compressor</title>
-  <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See real output sizes before you save, and hit a target size for email or forms.">
+  <title>PDF Compressor - Compress PDF Free Without Uploading</title>
+  <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See estimated output sizes for each option before you save anything.">
   <meta name="keywords" content="PDF compressor, compress PDF, reduce PDF size, PDF optimizer, browser-based, client-side, free, private, no upload">
   <meta name="author" content="J.G.Moore">
   <link rel="canonical" href="https://pdf-compressor.org/">
@@ -12,7 +12,7 @@
 
   <!-- Open Graph (social sharing) -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Compress PDF Free - Reduce PDF Size Without Uploading">
+  <meta property="og:title" content="PDF Compressor - Compress PDF Free Without Uploading">
   <meta property="og:description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking. Four compression modes with real size estimates before you save.">
   <meta property="og:url" content="https://pdf-compressor.org/">
   <meta property="og:site_name" content="PDF Compressor">
@@ -24,7 +24,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Compress PDF Free - Reduce PDF Size Without Uploading">
+  <meta name="twitter:title" content="PDF Compressor - Compress PDF Free Without Uploading">
   <meta name="twitter:description" content="Compress PDF files for free, entirely in your browser. No uploads, no servers, no tracking.">
   <meta name="twitter:image" content="https://pdf-compressor.org/icons/og/compress.png">
   <meta name="twitter:image:alt" content="Compress PDF: reduce PDF file size without uploading">
@@ -413,8 +413,8 @@
         </div>
         <div class="feature-card">
           <div class="feature-icon">&#9881;&#65039;</div>
-          <h3 class="feature-title">3 Compression Modes</h3>
-          <p class="feature-desc">Choose lossless cleanup, image compression, or full flatten. Calibrated size estimates included.</p>
+          <h3 class="feature-title">4 Compression Modes</h3>
+          <p class="feature-desc">Choose lossless cleanup, image compression, full flatten or structural cleanup. Calibrated size estimates included.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">&#128736;&#65039;</div>
@@ -470,6 +470,13 @@
             <h3 class="mode-title">Flatten to Images</h3>
           </div>
           <p class="mode-desc">Renders each page as a JPEG and rebuilds the PDF. Produces the smallest files for vector-heavy documents. Text becomes rasterised and is no longer selectable.</p>
+        </div>
+        <div class="mode-card">
+          <div class="mode-header">
+            <span class="mode-dot mode-dot-blue"></span>
+            <h3 class="mode-title">Structural Cleanup</h3>
+          </div>
+          <p class="mode-desc">Uses qpdf (compiled to WebAssembly) to repack object streams and recompress the PDF's internal structure. Lossless, so nothing visible changes. Best for files whose images are already optimised.</p>
         </div>
       </div>
     </section>
