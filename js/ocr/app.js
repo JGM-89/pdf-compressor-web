@@ -5,16 +5,25 @@
  * with pdf-lib. The original page images are preserved untouched — we only
  * add searchable/selectable text on top.
  *
- * The Tesseract.js engine is lazy-loaded from a CDN on first run, so the
- * repo and initial page load stay lean. The user's document never leaves
- * the browser; only the OCR engine is fetched.
+ * The Tesseract.js engine, its WebAssembly core and the language data are
+ * served from this site (vendor/tesseract/) and loaded only when OCR runs,
+ * so the page loads fast and the tool makes no third-party requests. The
+ * user's document never leaves the browser.
  * ──────────────────────────────────────────────────────────────────────── */
 
 (function () {
   'use strict';
 
   /* ── Config ─────────────────────────────────────────────────────── */
-  var TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var TESSERACT_BASE = '/vendor/tesseract/';
+  var TESSERACT_OPTIONS = {
+    workerPath: TESSERACT_BASE + 'worker.min.js',
+    corePath: TESSERACT_BASE + 'core',
+    langPath: TESSERACT_BASE + 'lang',
+    // Start the worker from its own URL rather than a blob: URL, so the
+    // page's Content Security Policy can stay strict.
+    workerBlobURL: false
+  };
 
   /* ── State ──────────────────────────────────────────────────────── */
   var state = {
@@ -53,21 +62,22 @@
     if (statusText != null) $('ocr-status').textContent = statusText;
   }
 
-  /* ── Lazy CDN loader for Tesseract.js ───────────────────────────── */
+  /* ── Lazy loader for Tesseract.js ───────────────────────────────── */
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (_tesseractPromise) return _tesseractPromise;
 
     _tesseractPromise = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = TESSERACT_CDN;
+      script.src = TESSERACT_BASE + 'tesseract.min.js';
       script.async = true;
       script.onload = function () {
         if (window.Tesseract) resolve(window.Tesseract);
         else reject(new Error('Tesseract loaded but global is missing'));
       };
       script.onerror = function () {
-        reject(new Error('Could not download the OCR engine. Check your internet connection and try again.'));
+        _tesseractPromise = null; // allow a retry
+        reject(new Error('Could not load the OCR engine. Check your internet connection and try again.'));
       };
       document.head.appendChild(script);
     });
@@ -205,7 +215,7 @@
       var Tesseract = await loadTesseract();
 
       setProgress(0.03, 'Loading the ' + lang + ' language model…');
-      worker = await Tesseract.createWorker(lang, 1, {
+      worker = await Tesseract.createWorker(lang, 1, Object.assign({}, TESSERACT_OPTIONS, {
         logger: function (m) {
           if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
             // Inner progress is folded into the per-page band in the loop below.
@@ -213,7 +223,7 @@
             setProgress(_pageBase + span * m.progress, null);
           }
         }
-      });
+      }));
 
       // 2) Recognise each page; remember words + the viewport used.
       var pdfjsLib = await Utils.ensurePDFJS();

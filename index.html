@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>PDF Compressor - Compress PDF Free Without Uploading</title>
   <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See estimated output sizes for each option before you save anything.">
   <meta name="keywords" content="PDF compressor, compress PDF, reduce PDF size, PDF optimizer, browser-based, client-side, free, private, no upload">
@@ -89,7 +90,7 @@
   <!-- Privacy banner -->
   <div class="privacy-banner">
     <span class="privacy-icon">&#128274;</span>
-    <span>Your files never leave your device. All processing happens in the browser.</span>
+    <span>Your files never leave your device. All processing happens in the browser. <a href="/privacy/" class="privacy-link">How to check</a></span>
   </div>
 
   <main class="content">
@@ -532,6 +533,8 @@
       happens entirely in your browser. Use at your own risk.
     </p>
     <p class="footer-links">
+      <a href="/privacy/">How to check your privacy</a>
+      <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web" target="_blank" rel="noopener">GitHub</a>
       <span class="footer-sep">&middot;</span>
       <a href="https://github.com/JGM-89/pdf-compressor-web/issues" target="_blank" rel="noopener">Report a bug</a>
@@ -558,10 +561,6 @@
   <script src="js/app.js"></script>
 
   <!-- PWA: Service Worker registration + Install prompt -->
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function() {});
-  }
-  </script>
+  <script src="/js/sw-register.js"></script>
 </body>
 </html>

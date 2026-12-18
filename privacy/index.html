@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>How to Check Your PDFs Stay Private | PDF Compressor</title>
+  <meta name="description" content="Check for yourself that PDF Compressor never uploads your files: watch your browser's network tab, or turn off the internet and use the tools offline.">
+  <link rel="canonical" href="https://pdf-compressor.org/privacy/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to check your PDFs never leave your device">
+  <meta property="og:description" content="Two ways to verify that PDF Compressor processes files only in your browser.">
+  <meta property="og:url" content="https://pdf-compressor.org/privacy/">
+  <meta property="og:site_name" content="PDF Compressor">
+  <meta property="og:image" content="https://pdf-compressor.org/icons/og/compress.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/shared.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b1929">
+  <style>
+    .doc { max-width: 680px; margin: 0 auto; padding: 8px 24px 0; }
+    .doc h1 { font-size: 24px; margin: 24px 0 8px; }
+    .doc h2 { font-size: 17px; margin: 32px 0 10px; color: var(--text-primary); }
+    .doc p, .doc li { font-size: 14px; line-height: 1.7; color: var(--text-secondary, #94a3b8); }
+    .doc ol, .doc ul { padding-left: 22px; margin: 8px 0; }
+    .doc li { margin: 4px 0; }
+    .doc strong { color: var(--text-primary); }
+    .doc a { color: var(--accent-blue); }
+    .doc code { font-size: 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 4px; padding: 1px 5px; color: var(--text-primary); }
+    .doc .policy { display: block; white-space: pre-wrap; word-break: break-word; padding: 12px 14px; margin: 10px 0; line-height: 1.6; }
+    .doc .lead { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-accent"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <a href="/" class="header-title">PDF Compressor <span class="header-version">Web</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc">
+    <h1>How to check your files never leave your device</h1>
+    <p class="lead">Every tool on this site runs inside your browser using JavaScript and WebAssembly. There is no upload code, and the site is hosted as plain files on GitHub Pages, which has nowhere to receive an upload. You don't have to take our word for it. Here are two ways to check.</p>
+
+    <h2>1. Watch your browser's network activity</h2>
+    <ol>
+      <li>Open a tool, for example <a href="/">Compress</a>.</li>
+      <li>Open your browser's developer tools: <strong>F12</strong> on Windows and Linux, <strong>Cmd+Option+I</strong> on a Mac. Choose the <strong>Network</strong> tab and clear it.</li>
+      <li>Drop in a PDF and run the tool.</li>
+    </ol>
+    <p>Every request you see goes to <code>pdf-compressor.org</code>, and each one only <em>downloads</em> the site's own files: scripts, WebAssembly, fonts, and for OCR the language data. Click any request and its method is <code>GET</code>. You won't see your PDF being sent anywhere, and you won't see requests to any other website.</p>
+
+    <h2>2. Turn off the internet</h2>
+    <ol>
+      <li>Open the tool you want and use it once while online, so your browser keeps a copy of everything it needs.</li>
+      <li>Turn on airplane mode or disconnect from Wi-Fi.</li>
+      <li>Reload the page and use the tool again.</li>
+    </ol>
+    <p>It still works, because nothing needs a server. You can also install the site as an app from your browser's menu for offline use.</p>
+
+    <h2>What your browser blocks for you</h2>
+    <p>Every page tells your browser, through a Content Security Policy, to refuse connections to any other website and to refuse scripts from anywhere else. If any code on the page tried to send data to another server, your browser would block it. This is the policy:</p>
+    <code class="policy">default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'</code>
+
+    <h2>What we don't do</h2>
+    <ul>
+      <li>No cookies, no analytics, no tracking pixels, no ads, no accounts.</li>
+      <li>No server processing, ever: there is no server code at all.</li>
+      <li>Passwords you type into the Protect tool are used only inside your browser and are never sent anywhere.</li>
+    </ul>
+    <p>Like any website, the host (GitHub Pages) receives standard requests for the site's pages and may keep normal server logs, such as IP addresses. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub's privacy statement</a>. Those logs never include your files.</p>
+
+    <h2>Read the code</h2>
+    <p>The whole site is open source under the MIT licence: <a href="https://github.com/JGM-89/pdf-compressor-web" rel="noopener noreferrer">github.com/JGM-89/pdf-compressor-web</a>. The site's own scripts are served exactly as they are in the repository, and the libraries it uses are copies of published, pinned npm packages.</p>
+  </main>
+
+  <footer class="footer">
+    <nav class="footer-tools" aria-label="PDF tools">
+      <a href="/">Compress</a>
+      <a href="/merge/">Merge</a>
+      <a href="/split/">Split</a>
+      <a href="/pages/">Rotate &amp; delete pages</a>
+      <a href="/protect/">Password protect</a>
+      <a href="/ocr/">OCR</a>
+    </nav>
+    <p class="footer-byline">Made by <a href="https://github.com/JGM-89" rel="noopener noreferrer">J.G.Moore</a></p>
+  </footer>
+  <script src="/js/sw-register.js"></script>
+</body>
+</html>

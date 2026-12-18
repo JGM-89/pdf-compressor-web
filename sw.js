@@ -1,5 +1,5 @@
 // Service Worker for PDF Compressor Web (PWA)
-var CACHE_NAME = 'pdf-tools-v21';
+var CACHE_NAME = 'pdf-tools-v22';
 
 var URLS_TO_CACHE = [
   '/',
@@ -12,6 +12,7 @@ var URLS_TO_CACHE = [
   '/css/styles.css',
   '/css/shared.css',
   '/js/utils.js',
+  '/js/sw-register.js',
   '/js/pdfjs-bridge.js',
   '/js/estimator.js',
   '/js/analyzer.js',
