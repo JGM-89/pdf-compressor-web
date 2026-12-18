@@ -37,12 +37,12 @@
     if (mode === 'lock') {
       $('drop-text').textContent = 'Drop a PDF here or click to browse';
       $('drop-hint').textContent = 'Select a PDF to add password protection';
-      $('drop-title').textContent = 'Add password to PDF';
+      $('drop-title').textContent = 'Password protect a PDF';
       $('drop-subtitle').textContent = 'Protect a PDF with a password so only authorised users can open it.';
     } else {
       $('drop-text').textContent = 'Drop a password-protected PDF here';
       $('drop-hint').textContent = 'Select an encrypted PDF to remove its password';
-      $('drop-title').textContent = 'Remove password from PDF';
+      $('drop-title').textContent = 'Remove a password from a PDF';
       $('drop-subtitle').textContent = 'Unlock a password-protected PDF and save it without encryption.';
     }
   }

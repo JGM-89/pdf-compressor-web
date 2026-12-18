@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OCR PDF Free - Make Scanned PDFs Searchable Online | PDF Compressor Web</title>
+  <title>OCR PDF Free - Make Scanned PDFs Searchable | PDF Compressor</title>
   <meta name="description" content="Make scanned PDFs searchable for free, entirely in your browser. Adds a selectable, searchable text layer with OCR. No uploads, no servers, no tracking.">
   <meta name="keywords" content="OCR PDF, searchable PDF, scanned PDF to text, make PDF searchable, recognise text PDF, browser-based, free, private, no upload">
   <meta name="author" content="J.G.Moore">
@@ -11,14 +11,22 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="OCR PDF Free - Make Scanned PDFs Searchable Online">
+  <meta property="og:title" content="OCR PDF Free - Make Scanned PDFs Searchable">
   <meta property="og:description" content="Make scanned PDFs searchable for free, entirely in your browser. Your files never leave your device.">
   <meta property="og:url" content="https://pdf-compressor.org/ocr/">
+  <meta property="og:site_name" content="PDF Compressor">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://pdf-compressor.org/icons/og/ocr.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="OCR PDF: make scanned PDFs searchable without uploading">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="OCR PDF Free - Make Scanned PDFs Searchable Online">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OCR PDF Free - Make Scanned PDFs Searchable">
   <meta name="twitter:description" content="Make scanned PDFs searchable for free, entirely in your browser.">
+  <meta name="twitter:image" content="https://pdf-compressor.org/icons/og/ocr.png">
+  <meta name="twitter:image:alt" content="OCR PDF: make scanned PDFs searchable without uploading">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -42,7 +50,9 @@
   <!-- PWA -->
   <link rel="manifest" href="../manifest.json">
   <meta name="theme-color" content="#0b1929">
-  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -75,7 +85,7 @@
 
     <!-- Screen 1: Drop Zone -->
     <div id="screen-drop" class="screen active">
-      <h2 class="screen-title">Make a PDF searchable</h2>
+      <h1 class="screen-title">Make a scanned PDF searchable with OCR</h1>
       <p class="screen-subtitle">Add a selectable, searchable text layer to a scanned PDF with OCR.</p>
 
       <div id="drop-zone" class="drop-zone" role="button" aria-label="Select a PDF file to OCR" tabindex="0">
@@ -275,6 +285,24 @@
       </div>
     </section>
 
+    <section class="marketing-section">
+      <h2 class="marketing-heading">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Are my files uploaded to a server?</summary>
+          <p>No. Text recognition runs in your browser. The OCR engine and language data are downloaded the first time you use the tool, but your PDF never leaves your device.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which languages are supported?</summary>
+          <p>English, German, French, Spanish, Italian, Portuguese and Dutch.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does OCR change how my scan looks?</summary>
+          <p>No. The page images stay exactly as they are. An invisible text layer is added behind them so you can search, select and copy the text.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="marketing-section marketing-section-support">
       <p class="support-text">
         Find this tool useful?
@@ -286,6 +314,14 @@
 
   <!-- Footer -->
   <footer class="footer">
+    <nav class="footer-tools" aria-label="PDF tools">
+      <a href="../">Compress</a>
+      <a href="../merge/">Merge</a>
+      <a href="../split/">Split</a>
+      <a href="../pages/">Rotate &amp; delete pages</a>
+      <a href="../protect/">Password protect</a>
+      <a href="../ocr/">OCR</a>
+    </nav>
     <p class="footer-disclaimer">
       This tool is provided as-is with no warranty. Always keep a backup of your files.
       No data is collected, stored, or transmitted; all processing happens entirely in your browser.
