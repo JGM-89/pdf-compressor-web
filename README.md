@@ -1,6 +1,6 @@
 # PDF Compressor Web
 
-A free, private PDF toolkit that runs entirely in your browser. Compress, merge, split, manage pages, and password-protect PDFs  - no uploads, no servers, no tracking.
+A free, private PDF toolkit that runs entirely in your browser. Compress, merge, split, manage pages, password-protect and OCR PDFs. No uploads, no servers, no tracking.
 
 **[Try it live at pdf-compressor.org](https://pdf-compressor.org/)**
 

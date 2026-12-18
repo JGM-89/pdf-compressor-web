@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDF Compressor - Compress PDF Free Without Uploading</title>
-  <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See real output sizes before you save, and hit a target size for email or forms.">
+  <meta name="description" content="Compress PDF files for free in your browser. No uploads, no sign-up. See estimated output sizes for each option before you save anything.">
   <meta name="keywords" content="PDF compressor, compress PDF, reduce PDF size, PDF optimizer, browser-based, client-side, free, private, no upload">
   <meta name="author" content="J.G.Moore">
   <link rel="canonical" href="https://pdf-compressor.org/">
@@ -470,6 +470,13 @@
             <h3 class="mode-title">Flatten to Images</h3>
           </div>
           <p class="mode-desc">Renders each page as a JPEG and rebuilds the PDF. Produces the smallest files for vector-heavy documents. Text becomes rasterised and is no longer selectable.</p>
+        </div>
+        <div class="mode-card">
+          <div class="mode-header">
+            <span class="mode-dot mode-dot-blue"></span>
+            <h3 class="mode-title">Structural Cleanup</h3>
+          </div>
+          <p class="mode-desc">Uses qpdf (compiled to WebAssembly) to repack object streams and recompress the PDF's internal structure. Lossless, so nothing visible changes. Best for files whose images are already optimised.</p>
         </div>
       </div>
     </section>
