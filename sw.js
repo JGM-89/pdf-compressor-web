@@ -1,11 +1,10 @@
 // Service Worker for PDF Compressor Web (PWA)
-var CACHE_NAME = 'pdf-tools-v20';
+var CACHE_NAME = 'pdf-tools-v21';
 
 var URLS_TO_CACHE = [
   '/',
   '/manifest.json',
   '/vendor/pdf-lib.min.js',
-  '/vendor/pdf-lib-with-encrypt.min.js',
   '/vendor/pdf.min.mjs',
   '/vendor/pdf.worker.min.mjs',
   '/vendor/qpdf.js',
@@ -20,6 +19,7 @@ var URLS_TO_CACHE = [
   '/js/image-compress.js',
   '/js/flatten.js',
   '/js/wasm-optimizer.js',
+  '/js/pdf-open.js',
   '/js/compressor.js',
   '/js/app.js',
   '/js/thumbnail.js',

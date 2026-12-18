@@ -84,8 +84,18 @@
 
     var reader = new FileReader();
     reader.onload = function (e) {
-      state.pdfBytes = e.target.result;
-      loadPDF();
+      // Decrypt protected PDFs first (lossless, on-device); pdf-lib cannot.
+      PDFOpen.prepare(e.target.result, { fileName: file.name }).then(function (opened) {
+        state.pdfBytes = opened.bytes;
+        loadPDF();
+      }, function (err) {
+        if (err.code !== 'cancelled') alert(err.message || 'Could not open this PDF.');
+        fileInput.value = '';
+        show('screen-drop');
+      });
+    };
+    reader.onerror = function () {
+      alert('Could not read this file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
   }
@@ -256,7 +266,7 @@
 
   async function buildSearchablePDF(pageWords) {
     var PDFLibRef = window.PDFLib;
-    var doc = await PDFLibRef.PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+    var doc = await PDFLibRef.PDFDocument.load(state.pdfBytes);
     var font = await doc.embedFont(PDFLibRef.StandardFonts.Helvetica);
     var pages = doc.getPages();
 

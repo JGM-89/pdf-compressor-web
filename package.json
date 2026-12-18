@@ -9,7 +9,6 @@
   "dependencies": {
     "@neslinesli93/qpdf-wasm": "0.3.0",
     "pdf-lib": "1.17.1",
-    "pdf-lib-with-encrypt": "1.2.1",
     "pdfjs-dist": "5.7.284"
   }
 }

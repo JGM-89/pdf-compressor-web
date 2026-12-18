@@ -176,3 +176,10 @@
   color: var(--warning-amber);
   margin-right: 6px;
 }
+
+.unlock-error {
+  color: #f87171;
+  font-size: 13px;
+  min-height: 18px;
+  margin: 8px 0 0;
+}

@@ -36,9 +36,8 @@ Plain HTML/CSS/JS with a small npm vendor step for pinned PDF libraries. Install
 | Library | License | Used for |
 |---------|---------|----------|
 | [pdf-lib](https://pdf-lib.js.org/) v1.17.1 | MIT | PDF parsing, manipulation, and saving |
-| [pdf.js](https://mozilla.github.io/pdf.js/) v5.7.284 | Apache 2.0 | Page rendering and thumbnail generation |
-| [pdf-lib-with-encrypt](https://www.npmjs.com/package/pdf-lib-with-encrypt) v1.2.1 | MIT | PDF encryption (protect tool only) |
-| [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) v0.3.0 | ISC | Advanced structural PDF optimisation |
+| [pdf.js](https://mozilla.github.io/pdf.js/) v5.7.284 | Apache 2.0 | Page rendering and thumbnail generation (with its OpenJPEG, JBIG2 and QCMS decoders, CMaps and standard fonts) |
+| [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) v0.3.0 (qpdf 12.2) | ISC / Apache 2.0 | Structural optimisation, AES-256 encryption and lossless decryption of protected PDFs |
 
 ## Changelog
 

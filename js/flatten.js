@@ -37,7 +37,9 @@ async function compressFlatten(pdfBytes, analysis, quality, dpi, onProgress) {
 
     var page = await pdfJsDoc.getPage(i);
 
-    // pdf.js at scale=1 renders at 72 DPI
+    // pdf.js at scale=1 renders at 72 DPI. Guard against 0/invalid DPI
+    // ("Original" only makes sense for image compression).
+    if (!(dpi > 0)) dpi = 150;
     var scale = dpi / 72;
     var viewport = page.getViewport({ scale: scale });
 

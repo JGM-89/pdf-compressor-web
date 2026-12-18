@@ -71,7 +71,7 @@ function getImageCompressionStats(analysis) {
     var size = img.rawSize || 0;
     var supportedFilter = img.filter === 'DCTDecode' || img.filter === 'FlateDecode' || img.filter === '';
     var masked = img.isMask || img.hasSMask || img.hasMask || img.hasDecode;
-    var risky = img.colorSpace === 'DeviceCMYK' || img.width < 8 || img.height < 8;
+    var risky = !img.channels || img.bpc !== 8 || img.usedAsMask || img.width < 8 || img.height < 8;
     var eligible = supportedFilter && !masked && !risky;
 
     if (eligible) {

@@ -85,7 +85,59 @@ async function analyzePDF(pdfBytes, onProgress) {
 
   onProgress(0.95, 'Finalising analysis\u2026');
 
+  markMaskImages(result.images);
+
   return result;
+}
+
+/**
+ * Flag images that another image uses as its /SMask or /Mask. A soft mask
+ * has no /SMask of its own, so without this it would look like an ordinary
+ * grayscale image and could be resized or re-encoded independently of the
+ * image it belongs to, breaking transparency.
+ */
+function markMaskImages(images) {
+  var maskSet = {};
+  for (var i = 0; i < images.length; i++) {
+    var targets = images[i].maskTargets || [];
+    for (var j = 0; j < targets.length; j++) maskSet[targets[j]] = true;
+  }
+  for (var k = 0; k < images.length; k++) {
+    if (maskSet[String(images[k].ref)]) images[k].usedAsMask = true;
+  }
+}
+
+/**
+ * Work out how many 8-bit channels an image's colour space has, for the
+ * colour spaces the image compressor can rewrite faithfully as
+ * DeviceGray / DeviceRGB. Everything else (Indexed palettes, CMYK,
+ * Separation / DeviceN spot colours, Lab, ICC profiles with 4 channels)
+ * is reported as unsupported so the image is left untouched.
+ * @returns {{channels: number, reason: string}}
+ */
+function imageColorChannels(colorSpace, csName, ctx) {
+  var PDFName = PDFLib.PDFName;
+  switch (csName) {
+    case 'DeviceRGB':
+    case 'CalRGB':
+      return { channels: 3, reason: '' };
+    case 'DeviceGray':
+    case 'CalGray':
+      return { channels: 1, reason: '' };
+    case 'ICCBased':
+      try {
+        var stream = resolveValue(colorSpace.get(1), ctx);
+        var n = stream && stream.dict ? pdfNumberVal(resolveValue(stream.dict.get(PDFName.of('N')), ctx)) : 0;
+        if (n === 1 || n === 3) return { channels: n, reason: '' };
+        return { channels: 0, reason: 'ICC profile with ' + (n || '?') + ' channels' };
+      } catch (e) {
+        return { channels: 0, reason: 'unreadable ICC profile' };
+      }
+    case '':
+      return { channels: 0, reason: 'no colour space' };
+    default:
+      return { channels: 0, reason: csName + ' colour space' };
+  }
 }
 
 /**
@@ -216,6 +268,14 @@ function classifyObject(pdfDoc, ref, obj, result, contentStreamRefs) {
     var hasMask = !!dict.get(PDFName.of('Mask'));
     var hasDecode = !!dict.get(PDFName.of('Decode'));
     var hasDecodeParms = !!dict.get(PDFName.of('DecodeParms'));
+    var colorInfo = imageColorChannels(colorSpace, csName, ctx);
+    // Refs of streams this image uses as its transparency mask. Those mask
+    // images must not be rewritten on their own (see markMaskImages).
+    var maskTargets = [];
+    var smaskTarget = dict.get(PDFName.of('SMask'));
+    if (smaskTarget && typeof smaskTarget.objectNumber === 'number') maskTargets.push(String(smaskTarget));
+    var maskTarget = dict.get(PDFName.of('Mask'));
+    if (maskTarget && typeof maskTarget.objectNumber === 'number') maskTargets.push(String(maskTarget));
     var smaskRef = null;
     if (hasMatte) {
       var smaskVal = dict.get(PDFName.of('SMask'));
@@ -231,6 +291,10 @@ function classifyObject(pdfDoc, ref, obj, result, contentStreamRefs) {
       filter: filterName,
       colorSpace: csName,
       bpc: bpc || 8,
+      channels: colorInfo.channels,         // 1 or 3 when supported, else 0
+      colorUnsupported: colorInfo.reason,   // '' when supported
+      maskTargets: maskTargets,
+      usedAsMask: false,                    // set by markMaskImages()
       rawSize: size,
       isJpeg: filterName === 'DCTDecode',
       isMask: isMask,

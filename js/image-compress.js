@@ -153,8 +153,18 @@ function isImageCompressionCandidate(pdfDoc, img, log) {
       log.push('SKIP ' + img.ref + ': unsupported filter "' + img.filter + '"');
       return false;
     }
-    if (img.colorSpace === 'DeviceCMYK') {
-      log.push('SKIP ' + img.ref + ': CMYK not supported');
+    if (img.usedAsMask) {
+      log.push('SKIP ' + img.ref + ': used as another image\'s transparency mask');
+      return false;
+    }
+    // Only rewrite colour spaces we can reproduce exactly. Guessing (e.g.
+    // treating palette indices as gray, or CMYK as RGBA) corrupts colours.
+    if (!img.channels) {
+      log.push('SKIP ' + img.ref + ': unsupported ' + (img.colorUnsupported || 'colour space'));
+      return false;
+    }
+    if (img.bpc !== 8) {
+      log.push('SKIP ' + img.ref + ': ' + img.bpc + '-bit samples not supported');
       return false;
     }
     return true;
@@ -290,16 +300,21 @@ function numVal(obj) {
  * Read DecodeParms from a stream dictionary.
  * Returns { predictor, colors, columns, bpc } or null.
  */
-function readDecodeParms(dict, ctx) {
+function readDecodeParms(dict, ctx, imgInfo) {
   var PDFName = PDFLib.PDFName;
   var dp = dict.get(PDFName.of('DecodeParms'));
   dp = resolveVal(dp, ctx);
+  // [/FlateDecode] may come with a one-element [<<...>>] DecodeParms array
+  if (dp && typeof dp.size === 'function' && !dp.dict && typeof dp.get === 'function') {
+    dp = dp.size() > 0 ? resolveVal(dp.get(0), ctx) : null;
+  }
   if (!dp || !dp.get) return null;
 
+  imgInfo = imgInfo || {};
   return {
     predictor: numVal(resolveVal(dp.get(PDFName.of('Predictor')), ctx)) || 1,
-    colors:    numVal(resolveVal(dp.get(PDFName.of('Colors')), ctx)) || 1,
-    columns:   numVal(resolveVal(dp.get(PDFName.of('Columns')), ctx)) || 1,
+    colors:    numVal(resolveVal(dp.get(PDFName.of('Colors')), ctx)) || imgInfo.channels || 1,
+    columns:   numVal(resolveVal(dp.get(PDFName.of('Columns')), ctx)) || imgInfo.width || 1,
     bpc:       numVal(resolveVal(dp.get(PDFName.of('BitsPerComponent')), ctx)) || 8
   };
 }
@@ -678,9 +693,16 @@ async function reencodeImage(pdfDoc, imgInfo, quality, targetDPI, analysis) {
     // FlateDecode or unfiltered: decode the raw stream bytes
     var rawBytes = null;
 
+    if (imgInfo.filter === '') {
+      // Unfiltered: the stream already holds raw samples. Never run inflate
+      // on it (raw deflate can "succeed" on random bytes and yield garbage).
+      rawBytes = obj.contents;
+      log.push('  Unfiltered: ' + rawBytes.length + 'b raw samples');
+    }
+
     // Step A: Try native inflate (multiple strategies for non-standard zlib)
-    log.push('  Step A: native inflate...');
-    try {
+    if (!rawBytes) log.push('  Step A: native inflate...');
+    if (!rawBytes) try {
       rawBytes = await inflateBytes(obj.contents);
       log.push('  Step A result: ' + (rawBytes ? rawBytes.length + 'b' : 'null'));
     } catch (e) {
@@ -705,7 +727,7 @@ async function reencodeImage(pdfDoc, imgInfo, quality, targetDPI, analysis) {
     if (!(rawBytes instanceof Uint8Array)) rawBytes = new Uint8Array(rawBytes);
 
     // Step C: Handle DecodeParms with Predictor
-    var dp = readDecodeParms(obj.dict, pdfDoc.context);
+    var dp = readDecodeParms(obj.dict, pdfDoc.context, imgInfo);
     log.push('  DecodeParms: ' + (dp ? JSON.stringify(dp) : 'none'));
     if (dp && dp.predictor > 1) {
       var components = dp.colors;
@@ -719,18 +741,13 @@ async function reencodeImage(pdfDoc, imgInfo, quality, targetDPI, analysis) {
       }
     }
 
-    // Step D: Auto-detect component count
+    // Step D: Use the channel count from the colour space (never guess it
+    // from the byte length) and require the full image to be present.
     var pixelCount = width * height;
-    var channelsIn;
-    if (rawBytes.length >= pixelCount * 3 * 0.9 && rawBytes.length <= pixelCount * 3 * 1.1) {
-      channelsIn = 3;
-    } else if (rawBytes.length >= pixelCount * 0.9 && rawBytes.length <= pixelCount * 1.1) {
-      channelsIn = 1;
-    } else if (rawBytes.length >= pixelCount * 4 * 0.9 && rawBytes.length <= pixelCount * 4 * 1.1) {
-      channelsIn = 4;
-    } else {
-      log.push('  FAILED: bad decoded size ' + rawBytes.length +
-        ' for ' + width + 'x' + height + ' (expected ' + pixelCount * 3 + ' or ' + pixelCount + ' or ' + pixelCount * 4 + ')');
+    var channelsIn = imgInfo.channels;
+    if (rawBytes.length < pixelCount * channelsIn) {
+      log.push('  FAILED: decoded ' + rawBytes.length + 'b, expected ' + (pixelCount * channelsIn) +
+        'b for ' + width + 'x' + height + 'x' + channelsIn);
       return false;
     }
     log.push('  channels=' + channelsIn + ', building ImageData ' + width + 'x' + height);

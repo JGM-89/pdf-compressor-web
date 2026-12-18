@@ -40,8 +40,18 @@
 
     var reader = new FileReader();
     reader.onload = function (e) {
-      state.pdfBytes = e.target.result;
-      loadPDF();
+      // Decrypt protected PDFs first (lossless, on-device); pdf-lib cannot.
+      PDFOpen.prepare(e.target.result, { fileName: file.name }).then(function (opened) {
+        state.pdfBytes = opened.bytes;
+        loadPDF();
+      }, function (err) {
+        if (err.code !== 'cancelled') alert(err.message || 'Could not open this PDF.');
+        fileInput.value = '';
+        show('screen-drop');
+      });
+    };
+    reader.onerror = function () {
+      alert('Could not read this file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
   }
@@ -275,7 +285,7 @@
   }
 
   async function extractPages(pageNums) {
-    var srcDoc = await PDFLib.PDFDocument.load(state.pdfBytes, { ignoreEncryption: true });
+    var srcDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
     var newDoc = await PDFLib.PDFDocument.create();
     // pdf-lib uses 0-based indices
     var indices = pageNums.map(function (n) { return n - 1; });
