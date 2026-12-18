@@ -103,42 +103,41 @@
       return;
     }
 
-    // Read each file
-    var pending = validFiles.length;
-    for (var i = 0; i < validFiles.length; i++) {
-      (function(file) {
-        var reader = new FileReader();
-        reader.onload = function() {
-          var bytes = new Uint8Array(reader.result);
-          // Get page count
-          PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function(doc) {
-            state.files.push({
-              name: file.name,
-              bytes: bytes,
-              pageCount: doc.getPageCount(),
-              size: bytes.byteLength
-            });
-            pending--;
-            if (pending === 0) {
-              showFileList();
-            }
-          }).catch(function(err) {
-            console.error('Failed to load ' + file.name, err);
-            alert('Could not read ' + file.name + ': ' + (err.message || err));
-            pending--;
-            if (pending === 0 && state.files.length > 0) {
-              showFileList();
-            }
-          });
-        };
-        reader.onerror = function() {
-          pending--;
-          if (pending === 0 && state.files.length > 0) {
-            showFileList();
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      })(validFiles[i]);
+    loadFilesInOrder(validFiles);
+  }
+
+  function readFileBytes(file) {
+    return new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function() { resolve(new Uint8Array(reader.result)); };
+      reader.onerror = function() { reject(new Error('Could not read the file.')); };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  // Files are loaded one at a time so they keep the order the user picked
+  // them in, and so password prompts for protected PDFs appear one by one.
+  async function loadFilesInOrder(files) {
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      try {
+        var raw = await readFileBytes(file);
+        var opened = await PDFOpen.prepare(raw, { fileName: file.name });
+        var doc = await PDFLib.PDFDocument.load(opened.bytes);
+        state.files.push({
+          name: file.name,
+          bytes: opened.bytes,
+          pageCount: doc.getPageCount(),
+          size: opened.bytes.byteLength
+        });
+      } catch (err) {
+        if (err.code === 'cancelled') continue; // user skipped this file
+        console.error('Failed to load ' + file.name, err);
+        alert('Could not read ' + file.name + ': ' + (err.message || err));
+      }
+    }
+    if (state.files.length > 0) {
+      showFileList();
     }
   }
 
@@ -329,7 +328,7 @@
       $('#merge-percent').textContent = pct + '%';
       $('#merge-status').textContent = 'Adding ' + file.name + '\u2026';
 
-      var sourceDoc = await PDFLib.PDFDocument.load(file.bytes, { ignoreEncryption: true });
+      var sourceDoc = await PDFLib.PDFDocument.load(file.bytes);
       var indices = sourceDoc.getPageIndices();
       var copiedPages = await targetDoc.copyPages(sourceDoc, indices);
 

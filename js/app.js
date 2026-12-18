@@ -142,8 +142,23 @@
 
     var reader = new FileReader();
     reader.onload = function() {
-      state.pdfBytes = new Uint8Array(reader.result);
-      startAnalysis();
+      // Decrypt protected PDFs first (lossless, on-device). pdf-lib cannot
+      // read encrypted files and would otherwise fail with a raw error.
+      PDFOpen.prepare(reader.result, {
+        fileName: state.filename,
+        note: 'The compressed copy will not have a password.',
+        onStatus: function(text) {
+          showScreen('analyzing');
+          $('#analyze-status').textContent = text;
+        }
+      }).then(function(opened) {
+        state.pdfBytes = opened.bytes;
+        startAnalysis();
+      }, function(err) {
+        if (err.code !== 'cancelled') alert(err.message || 'Could not open this PDF.');
+        $('#file-input').value = '';
+        showScreen('drop');
+      });
     };
     reader.onerror = function() {
       alert('Failed to read file. Please try again.');
@@ -317,7 +332,7 @@
       }
     } else if (bestMode === 'flatten') {
       if (mostlyUnsupportedImages) {
-        text = 'This PDF uses JPEG2000 or transparency-masked images that the embedded-image compressor cannot safely rewrite. Flattening renders the pages and is the reliable way to hit a much smaller target; text becomes rasterised.';
+        text = 'Most images in this PDF use formats that "Compress images" cannot safely rewrite (for example JPEG2000, CMYK, palette or transparent images), so that option will save little. "Flatten to images" can shrink it much further, but text will no longer be selectable or searchable and links and forms will stop working.';
       } else {
         text = 'Flattening to images is likely to reduce this PDF because it is heavy on vectors or page content. The estimate is calibrated from sampled page renders. Text becomes rasterised.';
       }
@@ -659,18 +674,14 @@
   function startCompression() {
     var mode = state.selectedMode;
     var options = {};
-    var renderFallback = false;
+    state.lastMode = mode;
 
+    // Never switch modes behind the user's back: "Compress images" promises
+    // to keep text, links and forms, so it must not silently become Flatten.
+    // When few images are eligible, the recommendation box says so up front.
     if (mode === 'image-compress') {
       options.quality = parseInt($('#img-quality-slider').value, 10) || 75;
       options.dpi = getSelectedDPI('img-dpi');
-      var stats = getImageCompressionStats(state.analysis);
-      var eligibleShare = stats.totalBytes > 0 ? stats.eligibleBytes / stats.totalBytes : 1;
-      if (stats.totalBytes > 0 && eligibleShare < 0.2) {
-        mode = 'flatten';
-        renderFallback = true;
-        options.quality = Math.max(20, options.quality);
-      }
     } else if (mode === 'flatten') {
       options.quality = parseInt($('#flatten-quality-slider').value, 10) || 75;
       options.dpi = getSelectedDPI('flatten-dpi');
@@ -680,9 +691,7 @@
     $('#compress-progress-fill').classList.remove('indeterminate');
     $('#compress-progress-fill').style.width = '0%';
     $('#compress-percent').textContent = '0%';
-    $('#compress-status').textContent = renderFallback ?
-      'Rendering pages because embedded images cannot be safely rewritten\u2026' :
-      'Starting compression\u2026';
+    $('#compress-status').textContent = 'Starting compression\u2026';
 
     compress(mode, state.pdfBytes, state.analysis, options, function(fraction, text) {
       var pct = Math.round(fraction * 100);
@@ -785,13 +794,21 @@
     newBar.classList.toggle('warning', reduction < 1);
 
     // Savings text
+    var stats = state.analysis ? getImageCompressionStats(state.analysis) : null;
+    var fewEligible = state.lastMode === 'image-compress' && stats && stats.totalBytes > 0 &&
+      stats.eligibleBytes / stats.totalBytes < 0.2;
+    var unsupportedNote = 'most images in this PDF use formats that can\'t be safely recompressed (for example JPEG2000, CMYK, palette or transparent images). "Flatten to images" can shrink it further, but text won\'t be selectable.';
     if (!state.compressionDidReduce) {
-      savings.innerHTML = '<strong class="warning">No compression possible at these settings</strong>  - this PDF is already well-optimised. Try a different mode or stronger settings.';
+      savings.innerHTML = fewEligible ?
+        '<strong class="warning">No reduction at these settings</strong>: ' + unsupportedNote + ' Your original file is unchanged.' :
+        '<strong class="warning">No compression possible at these settings</strong>: this PDF is already well-optimised. Try a different mode or stronger settings.';
     } else if (reduction >= 1) {
       var saved = origSize - newSize;
       savings.innerHTML = 'You saved <strong>' + formatBytes(saved) + '</strong> (' + reduction.toFixed(0) + '% smaller)';
+    } else if (fewEligible) {
+      savings.innerHTML = 'File size is about the same: ' + unsupportedNote;
     } else {
-      savings.innerHTML = 'File size is about the same  - this PDF was already well-optimised.';
+      savings.innerHTML = 'File size is about the same: this PDF was already well-optimised.';
     }
   }
 

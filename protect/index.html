@@ -124,7 +124,7 @@
         <label class="password-label" for="password-field">Password</label>
         <div class="password-input-wrap">
           <input type="password" id="password-field" class="password-input" placeholder="Enter a password" autocomplete="new-password">
-          <button id="toggle-pw" class="password-toggle" type="button">&#128065;</button>
+          <button id="toggle-pw" class="password-toggle" type="button" aria-label="Show password">&#128065;</button>
         </div>
         <div class="password-strength">
           <div class="strength-bar"></div>
@@ -138,7 +138,7 @@
         <label class="password-label" for="confirm-field">Confirm password</label>
         <div class="password-input-wrap">
           <input type="password" id="confirm-field" class="password-input" placeholder="Re-enter password" autocomplete="new-password">
-          <button id="toggle-confirm" class="password-toggle" type="button">&#128065;</button>
+          <button id="toggle-confirm" class="password-toggle" type="button" aria-label="Show password">&#128065;</button>
         </div>
       </div>
 
@@ -158,17 +158,14 @@
         <div id="unlock-file-meta" class="file-info-meta"></div>
       </div>
 
-      <div class="unlock-notice">
-        <span class="unlock-notice-icon">&#9888;&#65039;</span>
-        The unlocked PDF will be rebuilt as images to remove encryption. Text will no longer be selectable in the output.
-      </div>
 
       <div class="password-group">
         <label class="password-label" for="unlock-password">PDF password</label>
         <div class="password-input-wrap">
-          <input type="password" id="unlock-password" class="password-input" placeholder="Enter the PDF password">
-          <button id="toggle-unlock-pw" class="password-toggle" type="button">&#128065;</button>
+          <input type="password" id="unlock-password" class="password-input" placeholder="Enter the PDF password" autocomplete="off">
+          <button id="toggle-unlock-pw" class="password-toggle" type="button" aria-label="Show password">&#128065;</button>
         </div>
+        <p id="unlock-error" class="unlock-error" role="alert"></p>
       </div>
 
       <div class="action-row">
@@ -253,13 +250,13 @@
         </div>
         <div class="feature-card">
           <div class="feature-icon">&#128272;</div>
-          <h3 class="feature-title">Lock &amp; Unlock</h3>
-          <p class="feature-desc">Add password protection to any PDF, or remove a password from an encrypted file you already have access to.</p>
+          <h3 class="feature-title">AES-256 Encryption</h3>
+          <p class="feature-desc">Protected PDFs use AES-256, the strongest standard PDF encryption, and open in Adobe Reader, Chrome, Preview and every modern viewer.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">&#9889;</div>
-          <h3 class="feature-title">Instant Processing</h3>
-          <p class="feature-desc">Encrypt or decrypt PDFs in seconds with a real-time progress bar. No waiting for server processing.</p>
+          <h3 class="feature-title">Lossless Unlock</h3>
+          <p class="feature-desc">Removing a password keeps text, links, forms and bookmarks exactly as they were. PDFs that only block printing or copying unlock without a password.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">&#128736;&#65039;</div>
@@ -318,11 +315,12 @@
   </footer>
 
   <!-- Vendor Libraries -->
-  <script src="../vendor/pdf-lib-with-encrypt.min.js"></script>
+  <!-- (qpdf WebAssembly is loaded on demand by wasm-optimizer.js) -->
 
   <!-- App Scripts -->
   <script src="../js/utils.js"></script>
-  <script src="../js/pdfjs-bridge.js"></script>
+  <script src="../js/wasm-optimizer.js"></script>
+  <script src="../js/pdf-open.js"></script>
   <script src="../js/protect/app.js"></script>
 
   <script>

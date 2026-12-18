@@ -49,22 +49,89 @@
 
   /* ── File handling ──────────────────────────────────────────────── */
   function handleFile(file) {
-    if (!file || !file.name.toLowerCase().endsWith('.pdf')) return;
-    if (!Utils.confirmLargePDFWork(file.size, file.name, { renderWarning: state.mode === 'unlock' })) return;
+    if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+      if (file) alert('Please choose a PDF file.');
+      return;
+    }
+    if (!Utils.confirmLargePDFWork(file.size, file.name)) return;
     state.fileName = file.name;
     state.fileSize = file.size;
 
     var reader = new FileReader();
     reader.onload = function (e) {
-      state.pdfBytes = e.target.result;
-
+      var bytes = new Uint8Array(e.target.result);
       if (state.mode === 'lock') {
-        showLockScreen();
+        prepareLock(bytes);
       } else {
-        showUnlockScreen();
+        prepareUnlock(bytes);
       }
     };
+    reader.onerror = function () {
+      alert('Could not read this file. Please try again.');
+    };
     reader.readAsArrayBuffer(file);
+  }
+
+  function showBusy(text, pct) {
+    show('screen-processing');
+    $('process-status').textContent = text;
+    $('process-progress-fill').style.width = pct + '%';
+    $('process-percent').textContent = pct + '%';
+  }
+
+  // Lock: if the PDF is already encrypted, open it first (asking for its
+  // password if needed) so it can be re-protected with the new password.
+  async function prepareLock(bytes) {
+    try {
+      if (PDFOpen.looksEncrypted(bytes)) showBusy('Checking existing protection…', 20);
+      var opened = await PDFOpen.prepare(bytes, {
+        fileName: state.fileName,
+        note: 'It will then be re-protected with your new password.'
+      });
+      state.pdfBytes = opened.bytes;
+      showLockScreen();
+    } catch (err) {
+      if (err.code !== 'cancelled') alert(err.message || 'Could not open this PDF.');
+      resetToDrop();
+    }
+  }
+
+  // Unlock: PDFs that only restrict printing/copying open without a
+  // password, so remove their restrictions straight away.
+  async function prepareUnlock(bytes) {
+    state.pdfBytes = bytes;
+    if (!PDFOpen.looksEncrypted(bytes)) {
+      alert('This PDF is not password-protected, so there is nothing to unlock.');
+      resetToDrop();
+      return;
+    }
+    showBusy('Checking protection…', 20);
+    try {
+      state.resultBytes = await QPDFOptimizer.decrypt(bytes, '');
+      finishUnlock();
+    } catch (err) {
+      if (err.code === 'bad-password') {
+        showUnlockScreen();
+      } else {
+        alert(err.message || 'Could not open this PDF.');
+        resetToDrop();
+      }
+    }
+  }
+
+  function resetToDrop() {
+    state.pdfBytes = null;
+    state.resultBytes = null;
+    fileInput.value = '';
+    clearPasswords();
+    show('screen-drop');
+  }
+
+  function clearPasswords() {
+    ['password-field', 'confirm-field', 'unlock-password'].forEach(function (id) {
+      var el = $(id);
+      if (el) { el.value = ''; el.type = 'password'; }
+    });
   }
 
   /* ── LOCK (add password) ────────────────────────────────────────── */
@@ -132,54 +199,37 @@
 
   async function doLock() {
     var password = $('password-field').value;
-    if (!password) return;
+    if (!password || password !== $('confirm-field').value) return;
 
-    show('screen-processing');
-    $('process-status').textContent = 'Encrypting PDF…';
-    $('process-progress-fill').style.width = '30%';
-    $('process-percent').textContent = '30%';
+    showBusy('Encrypting PDF with AES-256…', 30);
 
     try {
-      // Use the encryption-capable fork of pdf-lib
-      var pdfDoc = await PDFLib.PDFDocument.load(state.pdfBytes, {
-        ignoreEncryption: true
-      });
+      var encrypted = await QPDFOptimizer.encrypt(state.pdfBytes, password, password);
 
-      $('process-progress-fill').style.width = '60%';
-      $('process-percent').textContent = '60%';
+      // Never hand over a file we haven't confirmed is protected: it must
+      // refuse to open without a password, and open with the right one.
+      showBusy('Verifying protection…', 75);
+      var opensWithoutPassword = true;
+      try {
+        await QPDFOptimizer.decrypt(encrypted, '');
+      } catch (e) {
+        if (e.code === 'bad-password') opensWithoutPassword = false;
+      }
+      if (opensWithoutPassword) throw new Error('Verification failed: the output could be opened without a password.');
+      await QPDFOptimizer.decrypt(encrypted, password);
 
-      // Encrypt with the password
-      pdfDoc.encrypt({
-        userPassword: password,
-        ownerPassword: password,
-        permissions: {
-          printing: 'highQuality',
-          modifying: false,
-          copying: false,
-          annotating: false,
-          fillingForms: true,
-          contentAccessibility: true,
-          documentAssembly: false
-        }
-      });
-
-      $('process-progress-fill').style.width = '80%';
-      $('process-percent').textContent = '80%';
-
-      state.resultBytes = await pdfDoc.save();
+      state.resultBytes = encrypted;
       var base = state.fileName.replace(/\.pdf$/i, '');
       state.resultFilename = base + '-protected.pdf';
+      clearPasswords();
 
-      $('process-progress-fill').style.width = '100%';
-      $('process-percent').textContent = '100%';
-
-      // Auto-download
+      showBusy('Done', 100);
       downloadResult();
       showDone('protected');
-
     } catch (err) {
-      alert('Encryption failed: ' + err.message);
-      showLockScreen();
+      state.resultBytes = null;
+      alert('Encryption failed: ' + (err.message || err) + '\n\nNo file was saved.');
+      show('screen-lock');
     }
   }
 
@@ -188,103 +238,46 @@
     $('unlock-file-name').textContent = state.fileName;
     $('unlock-file-meta').textContent = Utils.formatBytes(state.fileSize);
     $('unlock-password').value = '';
+    $('unlock-error').textContent = '';
     show('screen-unlock');
+    $('unlock-password').focus();
   }
 
   async function doUnlock() {
     var password = $('unlock-password').value;
     if (!password) {
-      alert('Please enter the PDF password.');
+      $('unlock-password').focus();
       return;
     }
 
-    show('screen-processing');
-    $('process-status').textContent = 'Decrypting PDF…';
-    $('process-progress-fill').style.width = '10%';
-    $('process-percent').textContent = '10%';
+    var btn = $('btn-unlock');
+    btn.disabled = true;
+    btn.textContent = 'Unlocking…';
+    $('unlock-error').textContent = '';
 
     try {
-      var pdfjsLib = await Utils.ensurePDFJS();
-
-      // Load with pdf.js using the password
-      var loadingTask = pdfjsLib.getDocument({
-        data: new Uint8Array(state.pdfBytes),
-        password: password
-      });
-
-      var pdfJsDoc = await loadingTask.promise;
-      var totalPages = pdfJsDoc.numPages;
-
-      $('process-status').textContent = 'Rebuilding PDF without encryption…';
-      $('process-progress-fill').style.width = '20%';
-      $('process-percent').textContent = '20%';
-
-      // Render each page to canvas and rebuild with pdf-lib
-      var newDoc = await PDFLib.PDFDocument.create();
-
-      for (var i = 1; i <= totalPages; i++) {
-        $('process-status').textContent = 'Processing page ' + i + ' of ' + totalPages + '…';
-        var pct = 20 + Math.round((i / totalPages) * 70);
-        $('process-progress-fill').style.width = pct + '%';
-        $('process-percent').textContent = pct + '%';
-
-        var page = await pdfJsDoc.getPage(i);
-        var vp = page.getViewport({ scale: 2 }); // Higher quality
-
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.floor(vp.width);
-        canvas.height = Math.floor(vp.height);
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-        // Convert to JPEG bytes efficiently via toBlob (avoids base64 overhead)
-        var imgBytes = await new Promise(function (resolve, reject) {
-          canvas.toBlob(function (blob) {
-            if (!blob) { reject(new Error('Canvas conversion failed')); return; }
-            blob.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); });
-          }, 'image/jpeg', 0.92);
-        });
-
-        // Release canvas memory immediately
-        canvas.width = 0;
-        canvas.height = 0;
-
-        var img = await newDoc.embedJpg(imgBytes);
-
-        var newPage = newDoc.addPage([img.width / 2, img.height / 2]);
-        newPage.drawImage(img, {
-          x: 0,
-          y: 0,
-          width: img.width / 2,
-          height: img.height / 2
-        });
-      }
-
-      $('process-progress-fill').style.width = '95%';
-      $('process-percent').textContent = '95%';
-
-      state.resultBytes = await newDoc.save();
-      var base = state.fileName.replace(/\.pdf$/i, '');
-      state.resultFilename = base + '-unlocked.pdf';
-
-      $('process-progress-fill').style.width = '100%';
-      $('process-percent').textContent = '100%';
-
-      downloadResult();
-      showDone('unlocked');
-
+      state.resultBytes = await QPDFOptimizer.decrypt(state.pdfBytes, password);
+      finishUnlock();
     } catch (err) {
-      if (err.name === 'PasswordException' || (err.message && err.message.indexOf('password') !== -1)) {
-        alert('Incorrect password. Please try again.');
-        showUnlockScreen();
+      if (err.code === 'bad-password') {
+        $('unlock-error').textContent = 'That password is incorrect. Please try again.';
+        $('unlock-password').select();
+        $('unlock-password').focus();
       } else {
-        alert('Unlock failed: ' + err.message);
-        showUnlockScreen();
+        alert('Unlock failed: ' + (err.message || err));
       }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '\uD83D\uDD13 Unlock PDF';
     }
+  }
+
+  function finishUnlock() {
+    var base = state.fileName.replace(/\.pdf$/i, '');
+    state.resultFilename = base + '-unlocked.pdf';
+    clearPasswords();
+    downloadResult();
+    showDone('unlocked');
   }
 
   /* ── Done screen ────────────────────────────────────────────────── */
@@ -295,12 +288,10 @@
     $('done-original-size').textContent = Utils.formatBytes(state.fileSize);
     $('done-output-size').textContent = Utils.formatBytes(state.resultBytes.byteLength);
 
-    if (action === 'unlocked') {
-      $('done-note').textContent = 'Note: Text may no longer be selectable in the unlocked file.';
-      $('done-note').style.display = 'block';
-    } else {
-      $('done-note').style.display = 'none';
-    }
+    $('done-note').textContent = action === 'protected' ?
+      'Encrypted with AES-256. Keep your password safe: it cannot be recovered.' :
+      'Password removed. Text, links, forms and bookmarks are unchanged.';
+    $('done-note').style.display = 'block';
   }
 
   function downloadResult() {
@@ -369,22 +360,20 @@
 
     // Unlock screen
     $('btn-unlock').addEventListener('click', doUnlock);
+    $('unlock-password').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doUnlock();
+    });
     $('toggle-unlock-pw').addEventListener('click', function () {
       toggleVisibility('unlock-password', this);
     });
 
     // Back buttons
-    $('btn-back-lock').addEventListener('click', function () { show('screen-drop'); });
-    $('btn-back-unlock').addEventListener('click', function () { show('screen-drop'); });
+    $('btn-back-lock').addEventListener('click', resetToDrop);
+    $('btn-back-unlock').addEventListener('click', resetToDrop);
 
     // Done screen
     $('btn-download').addEventListener('click', downloadResult);
-    $('btn-another').addEventListener('click', function () {
-      state.pdfBytes = null;
-      state.resultBytes = null;
-      fileInput.value = '';
-      show('screen-drop');
-    });
+    $('btn-another').addEventListener('click', resetToDrop);
   }
 
   init();
